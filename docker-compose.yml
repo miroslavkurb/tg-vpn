@@ -1,0 +1,26 @@
+version: '3.9'
+services:
+  bot:
+    build: .
+    env_file: .env
+    depends_on:
+      - redis
+      - postgres
+  api:
+    build: .
+    command: uvicorn bot.services.webhook_api:app --host 0.0.0.0 --port 8080
+    env_file: .env
+    ports:
+      - '8080:8080'
+    depends_on:
+      - postgres
+  redis:
+    image: redis:7-alpine
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: vpnbot
+      POSTGRES_USER: vpnbot
+      POSTGRES_PASSWORD: vpnbot
+    ports:
+      - '5432:5432'
